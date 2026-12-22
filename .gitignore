@@ -1,0 +1,28 @@
+# Large generated synthesis / P&R outputs
+build/
+syn/out/*
+!syn/out/current_openroad.log
+!syn/out/current_sta.log
+!syn/out/opensta_timing.rpt
+
+# Compiled simulation binaries and waveform dumps
+sim/kmeans_tb
+sim/kmeans_tb.vcd
+*.vvp
+*.vcd
+*.wlf
+work/
+
+# FPGA build outputs
+fpga/build/
+*.bit
+*.jou
+*.str
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor files
+.DS_Store
+Thumbs.db

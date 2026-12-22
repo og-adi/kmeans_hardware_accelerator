@@ -1,0 +1,24 @@
+# vsim -c -L work -do "run -all; quit -f" work.kmeans_tb 
+# Start time: 19:05:30 on Dec 10,2026
+# Loading sv_std.std
+# Loading work.kmeans_pkg
+# Loading work.kmeans_tb
+# Loading work.kmeans_top
+# Loading work.centroid_mem
+# Loading work.dist_engine
+# Loading work.argmin_unit
+# Loading work.accum_mem
+# Loading work.fp_divider
+# run -all
+# =================================================
+# K-Means accelerator self-check
+#  iterations run     : 2
+#  converged          : 1
+#  centroid mismatches: 0 / 512
+#  label mismatches   : 0 / 512
+#  RESULT: PASS
+# =================================================
+# ** Note: $finish    : tb/kmeans_tb.sv(237)
+#    Time: 338006 ns  Iteration: 0  Instance: /kmeans_tb
+# End time: 19:05:33 on Dec 10,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 0

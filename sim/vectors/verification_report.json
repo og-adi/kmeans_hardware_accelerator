@@ -1,0 +1,77 @@
+{
+  "n_points": 512,
+  "k": 16,
+  "dim": 32,
+  "iterations_run": 3,
+  "iteration_history": [
+    {
+      "iter": 0,
+      "move": 1579380,
+      "counts": [
+        42,
+        33,
+        11,
+        38,
+        24,
+        27,
+        5,
+        16,
+        17,
+        17,
+        60,
+        32,
+        32,
+        8,
+        105,
+        45
+      ]
+    },
+    {
+      "iter": 1,
+      "move": 943660,
+      "counts": [
+        34,
+        25,
+        31,
+        23,
+        28,
+        32,
+        0,
+        2,
+        26,
+        33,
+        29,
+        32,
+        37,
+        40,
+        105,
+        35
+      ]
+    },
+    {
+      "iter": 2,
+      "move": 0,
+      "counts": [
+        34,
+        25,
+        31,
+        23,
+        28,
+        32,
+        0,
+        2,
+        26,
+        33,
+        29,
+        32,
+        37,
+        40,
+        105,
+        35
+      ]
+    }
+  ],
+  "agreement_vs_ground_truth_labels": 0.9961,
+  "agreement_fixed_vs_float_kmeans": 1.0,
+  "note": "agreement_vs_ground_truth_labels compares recovered clusters against the synthetic blobs' true generating cluster (not expected to be 1.0 -- blobs overlap by construction); agreement_fixed_vs_float_kmeans isolates the effect of Q8.8 quantization by comparing the RTL's fixed-point arithmetic against an unquantized double-precision Lloyd's run from the same initial centroids -- this is the number that validates the fixed-point design choice."
+}

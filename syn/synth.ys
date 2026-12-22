@@ -1,0 +1,19 @@
+read_verilog -sv -Irtl rtl/kmeans_pkg.sv rtl/kmeans_top.sv
+hierarchy -check -top kmeans_top
+proc
+opt
+fsm
+opt
+wreduce
+peepopt
+opt_clean
+memory -nomap
+opt -full
+techmap
+opt -fast
+dfflibmap -liberty $::env(SKY130_LIB)
+abc -D 10500 -liberty $::env(SKY130_LIB)
+opt_clean -purge
+check -assert
+write_verilog -noattr -noexpr syn/out/kmeans_top_sky130.v
+tee -o syn/out/sky130_area_report.txt stat -liberty $::env(SKY130_LIB)

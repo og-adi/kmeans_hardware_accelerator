@@ -1,0 +1,134 @@
+{
+  "config": {
+    "DIM": 32,
+    "K": 16,
+    "DATA_W": 16,
+    "N_POINTS": 512,
+    "ITERS": 3,
+    "CLK_HZ": 95238095,
+    "MAX_POINTS": 512,
+    "derived_widths": {
+      "cnt_w": 10,
+      "sum_w": 28,
+      "acc_w": 40,
+      "idx_w": 4
+    }
+  },
+  "design_space_sweep_over_lanes": [
+    {
+      "lanes": 32,
+      "passes_per_centroid": 1,
+      "total_cycles": 82992,
+      "latency_us": 871.42,
+      "throughput_points_per_sec": 587549,
+      "speedup_vs_softcore_baseline": 36.45,
+      "gate_equivalents_by_block": {
+        "centroid_mem": 49152,
+        "accum_mem": 86976,
+        "dist_engine_mult": 17600,
+        "dist_engine_sub": 707,
+        "dist_engine_tree": 1612,
+        "dist_engine_acc_reg": 240,
+        "dist_engine_reg": 240,
+        "argmin_unit": 316,
+        "fp_divider": 372,
+        "controller": 1470
+      },
+      "total_gate_equivalents": 158686,
+      "estimated_area_mm2": 0.214,
+      "estimated_power_mw": 51.4
+    },
+    {
+      "lanes": 16,
+      "passes_per_centroid": 2,
+      "total_cycles": 107568,
+      "latency_us": 1129.46,
+      "throughput_points_per_sec": 453312,
+      "speedup_vs_softcore_baseline": 28.12,
+      "gate_equivalents_by_block": {
+        "centroid_mem": 49152,
+        "accum_mem": 86976,
+        "dist_engine_mult": 8800,
+        "dist_engine_sub": 354,
+        "dist_engine_tree": 780,
+        "dist_engine_acc_reg": 240,
+        "dist_engine_reg": 240,
+        "argmin_unit": 316,
+        "fp_divider": 372,
+        "controller": 1470
+      },
+      "total_gate_equivalents": 148700,
+      "estimated_area_mm2": 0.201,
+      "estimated_power_mw": 48.2
+    },
+    {
+      "lanes": 8,
+      "passes_per_centroid": 4,
+      "total_cycles": 156720,
+      "latency_us": 1645.56,
+      "throughput_points_per_sec": 311140,
+      "speedup_vs_softcore_baseline": 19.3,
+      "gate_equivalents_by_block": {
+        "centroid_mem": 49152,
+        "accum_mem": 86976,
+        "dist_engine_mult": 4400,
+        "dist_engine_sub": 177,
+        "dist_engine_tree": 364,
+        "dist_engine_acc_reg": 240,
+        "dist_engine_reg": 240,
+        "argmin_unit": 316,
+        "fp_divider": 372,
+        "controller": 1470
+      },
+      "total_gate_equivalents": 143707,
+      "estimated_area_mm2": 0.194,
+      "estimated_power_mw": 46.5
+    },
+    {
+      "lanes": 4,
+      "passes_per_centroid": 8,
+      "total_cycles": 255024,
+      "latency_us": 2677.75,
+      "throughput_points_per_sec": 191205,
+      "speedup_vs_softcore_baseline": 11.86,
+      "gate_equivalents_by_block": {
+        "centroid_mem": 49152,
+        "accum_mem": 86976,
+        "dist_engine_mult": 2200,
+        "dist_engine_sub": 88,
+        "dist_engine_tree": 156,
+        "dist_engine_acc_reg": 240,
+        "dist_engine_reg": 240,
+        "argmin_unit": 316,
+        "fp_divider": 372,
+        "controller": 1470
+      },
+      "total_gate_equivalents": 141211,
+      "estimated_area_mm2": 0.191,
+      "estimated_power_mw": 45.7
+    },
+    {
+      "lanes": 2,
+      "passes_per_centroid": 16,
+      "total_cycles": 451632,
+      "latency_us": 4742.14,
+      "throughput_points_per_sec": 107968,
+      "speedup_vs_softcore_baseline": 6.7,
+      "gate_equivalents_by_block": {
+        "centroid_mem": 49152,
+        "accum_mem": 86976,
+        "dist_engine_mult": 1100,
+        "dist_engine_sub": 44,
+        "dist_engine_tree": 52,
+        "dist_engine_acc_reg": 240,
+        "dist_engine_reg": 240,
+        "argmin_unit": 316,
+        "fp_divider": 372,
+        "controller": 1470
+      },
+      "total_gate_equivalents": 139963,
+      "estimated_area_mm2": 0.189,
+      "estimated_power_mw": 45.3
+    }
+  ]
+}
