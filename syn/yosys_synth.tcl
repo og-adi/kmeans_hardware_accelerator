@@ -61,6 +61,6 @@ write_verilog -noattr $OUT_DIR/${TOP}_netlist.v
 write_json           $OUT_DIR/${TOP}_netlist.json
 
 puts "Synthesis complete. Netlist: $OUT_DIR/${TOP}_netlist.v"
-puts "Next: run syn/openroad_flow.tcl (or the OpenROAD-flow-scripts Makefile) for P&R,"
+puts "Next: run syn/openroad_timing_repair.tcl (or the OpenROAD-flow-scripts Makefile) for P&R,"
 puts "then OpenSTA with syn/constraints.sdc for signed-off timing, and OpenROAD's"
 puts "report_power for the power number."

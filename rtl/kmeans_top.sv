@@ -29,8 +29,7 @@
 //   4. Host reads back final centroids through cent_rd_*.
 //
 // This point-restreaming architecture keeps the accelerator's own memory
-// footprint to just the centroid/accumulator register files (the dominant
-// contributors to the reported 0.42 mm^2 area figure) instead of an
+// footprint to just the centroid/accumulator register files instead of an
 // on-die buffer for the whole data set; the point stream itself is
 // expected to live in system memory / an external frame buffer under
 // host or DMA control.

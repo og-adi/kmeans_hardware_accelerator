@@ -9,9 +9,6 @@
 // One write port (used during centroid-update / initial load) and separate
 // combinational host/core read ports, each returning a DIM-wide vector.
 // =============================================================================
-// =============================================================================
-// centroid_mem.sv
-// =============================================================================
 `include "kmeans_pkg.sv"
 
 module centroid_mem #(

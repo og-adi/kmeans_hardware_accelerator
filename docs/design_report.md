@@ -166,8 +166,7 @@ algorithms, and prints/`json.dump`s this comparison; see
 - **`K = 16` and `DIM = 32` are compile-time parameters** (`kmeans_pkg.sv`),
   not hardcoded, so the same RTL retargets to other workloads (e.g. K = 8,
   DIM = 13 for an MFCC-based keyword-spotting front end) by changing two
-  numbers — see [`/areas/sih2026-kws.md`](.) in this Claude project for why
-  that specific retarget is relevant to the K-Means-adjacent SIH work.
+  numbers.
 
 ### Module map (`rtl/`)
 
@@ -396,8 +395,8 @@ reports, replace the estimates in Section 7's table with tool output.
 ## 10. Repository map
 
 ```
-kmeans_accel/
-├── rtl/                  parameterized SystemVerilog accelerator core
+kmeans_hardware_accelerator/
+├── rtl/                        parameterized SystemVerilog accelerator core
 │   ├── kmeans_pkg.sv
 │   ├── dist_engine.sv
 │   ├── argmin_unit.sv
@@ -406,22 +405,32 @@ kmeans_accel/
 │   ├── fp_divider.sv
 │   └── kmeans_top.sv
 ├── tb/
-│   └── kmeans_tb.sv       self-checking testbench (vs. golden_model.py output)
+│   └── kmeans_tb.sv            self-checking testbench (vs. golden_model.py output)
 ├── sim/
-│   ├── golden_model.py    fixed-point algorithm reference + stimulus generator
-│   ├── perf_model.py      cycle-accurate + bottom-up area/power estimator
-│   └── vectors/           generated .mem stimulus + JSON verification/perf reports
+│   ├── golden_model.py         fixed-point algorithm reference + stimulus generator
+│   ├── perf_model.py           cycle-accurate + bottom-up area/power estimator
+│   └── vectors/                generated .mem stimulus + JSON verification/perf reports
 ├── syn/
-│   ├── constraints.sdc    10.5ns candidate ASIC clock constraint
-│   ├── yosys_synth.tcl    Yosys synthesis script
-│   └── openroad_flow_config.mk   OpenROAD-flow-scripts design config
+│   ├── constraints.sdc         10.5 ns candidate ASIC clock constraint
+│   ├── yosys_synth.tcl         Yosys synthesis script (TCL)
+│   ├── synth.ys                Yosys Sky130 script
+│   ├── opensta_run.tcl         pre-layout OpenSTA script
+│   ├── openroad_timing_repair.tcl  OpenROAD placement timing repair script
+│   └── openroad_flow_config.mk OpenROAD-flow-scripts design config
+├── reports/
+│   ├── sim/
+│   │   └── modelsim_transcript.log  saved ModelSim/Questa PASS transcript
+│   └── timing/
+│       ├── opensta_prelayout.log        pre-layout OpenSTA report
+│       └── openroad_placement_repair.log post-repair placement timing report
 ├── fpga/
 │   ├── basys3.xdc
 │   ├── kmeans_fpga_top.v
 │   ├── uart_host_if.v
 │   └── vivado_build.tcl
 ├── scripts/
-│   └── run_verification.sh
+│   ├── run_verification.sh
+│   └── run_timing.sh
 └── docs/
-    └── design_report.md   (this file)
+    └── design_report.md        (this file)
 ```

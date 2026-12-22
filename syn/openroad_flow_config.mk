@@ -17,9 +17,11 @@
 export DESIGN_NAME      = kmeans_top
 export PLATFORM         = sky130hd
 
-export VERILOG_FILES    = /mnt/d/VLSI_2026/gpu_project/kmeans_gpu/rtl/kmeans_top.sv
-export VERILOG_INCLUDE_DIRS = /mnt/d/VLSI_2026/gpu_project/kmeans_gpu/rtl
-export SDC_FILE         = /mnt/d/VLSI_2026/gpu_project/kmeans_gpu/syn/constraints.sdc
+REPO_ROOT ?= /path/to/kmeans_hardware_accelerator
+
+export VERILOG_FILES    = $(REPO_ROOT)/rtl/kmeans_top.sv
+export VERILOG_INCLUDE_DIRS = $(REPO_ROOT)/rtl
+export SDC_FILE         = $(REPO_ROOT)/syn/constraints.sdc
 
 export CLOCK_PORT       = clk
 export CLOCK_PERIOD     = 10.5
@@ -31,9 +33,7 @@ export DIE_AREA         = 0 0 2040 2040
 export CORE_AREA        = 10 10 2030 2030
 export PLACE_DENSITY    = 0.61
 
-# Flatten hierarchy for a single macro-level result (matches how the
-# resume-level "0.42 mm^2" figure is normally reported -- whole-block area,
-# not per-submodule)
+# Flatten hierarchy for a single macro-level implementation and report
 export SYNTH_HIERARCHICAL = 0
 
 # Enable OpenSTA power reporting at sign-off

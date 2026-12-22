@@ -12,14 +12,12 @@ The area and power figures below are *pre-synthesis, bottom-up estimates*,
 not measurements from Yosys/OpenROAD. Sky130 mapping and placement-based
 timing results are reported separately in docs/design_report.md.
 
-This file also demonstrates *why* the original resume bullet's headline
-numbers (250MHz / 0.42mm^2 / 52mW / 3.6x) are a specific point in a design
-space, not a fixed property of "a K-Means accelerator": the LANES
-parameter below trades the number of parallel multiply-subtract datapath
-lanes (dist_engine width) against latency, area and power. DIM/LANES=1
-(fully parallel, 32 lanes) is fastest and largest; smaller LANES counts
-time-multiplex the same DIM=32 distance computation over more cycles using
-far less silicon. sweep() below scans this trade-off explicitly.
+The `LANES` parameter below explores the trade-off between the number of
+parallel multiply-subtract datapath lanes (`dist_engine` width) and latency,
+area, and power. `DIM/LANES = 1` (fully parallel, 32 lanes) is fastest and
+largest; smaller `LANES` values time-multiplex the same `DIM = 32` distance
+computation over more cycles using less area. `sweep()` scans this design
+space explicitly.
 """
 from __future__ import annotations
 import json

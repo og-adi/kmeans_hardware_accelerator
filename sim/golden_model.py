@@ -5,20 +5,15 @@ golden_model.py
 Bit-accurate fixed-point (Q8.8) reference model for the K-Means accelerator,
 plus a synthetic-dataset generator and floating-point cross-check.
 
-This file exists because the sandbox this project was built in has no
-network access to fetch/install a HDL simulator (Icarus Verilog / Verilator)
-or Yosys, so the SystemVerilog RTL in rtl/ could not be simulated directly
-here. Instead this script re-implements the *exact* fixed-point arithmetic
-the RTL performs (Q8.8 samples, squared-Euclidean argmin, integer sum/count
-division, sign-magnitude rounding-toward-zero) so that:
+Re-implements the *exact* fixed-point arithmetic the RTL performs (Q8.8
+samples, squared-Euclidean argmin, integer sum/count division, sign-magnitude
+rounding-toward-zero) so that:
 
-  1. It is a golden reference the RTL testbench (tb/kmeans_tb.sv) checks
-     against once run through a real simulator.
-  2. It independently proves the *algorithm and fixed-point format* are
-     correct, by comparing fixed-point Lloyd's-algorithm results against a
-     plain double-precision Lloyd's-algorithm implementation on the same
-     data (see `compare_against_float()`), which is the real functional
-     verification we can perform in this environment.
+  1. It serves as the golden reference checked by the RTL testbench
+     (tb/kmeans_tb.sv).
+  2. It validates the fixed-point format by comparing Q8.8 Lloyd's-algorithm
+     results against a double-precision reference on the same data (see
+     `float_kmeans()` and `cluster_agreement()`).
   3. It generates the .mem stimulus files used by tb/kmeans_tb.sv.
 
 Run:  python3 sim/golden_model.py

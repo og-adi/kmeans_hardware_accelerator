@@ -3,10 +3,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-export SKY130_ROOT=/home/aditya/OpenROAD/test/sky130hd
-export SKY130_LIB="$SKY130_ROOT/sky130_fd_sc_hd__tt_025C_1v80.lib"
-export SKY130_TECH_LEF="$SKY130_ROOT/sky130_fd_sc_hd__nom.tlef"
-export SKY130_CELL_LEF="$SKY130_ROOT/sky130_fd_sc_hd.lef"
+export SKY130_ROOT="${SKY130_ROOT:-/home/aditya/OpenROAD/test/sky130hd}"
+export SKY130_LIB="${SKY130_LIB:-$SKY130_ROOT/sky130_fd_sc_hd__tt_025C_1v80.lib}"
+export SKY130_TECH_LEF="${SKY130_TECH_LEF:-$SKY130_ROOT/sky130_fd_sc_hd__nom.tlef}"
+export SKY130_CELL_LEF="${SKY130_CELL_LEF:-$SKY130_ROOT/sky130_fd_sc_hd.lef}"
 
 test -r "$SKY130_LIB"
 test -r "$SKY130_TECH_LEF"
