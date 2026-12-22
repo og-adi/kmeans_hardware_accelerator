@@ -26,7 +26,7 @@ Next steps once a Verilog simulator + Yosys/OpenROAD are installed
 (see README.md "Reproducing on your machine"):
 
   # RTL simulation against the golden reference:
-  iverilog -g2012 -o sim/kmeans_tb rtl/kmeans_pkg.sv rtl/*.sv tb/kmeans_tb.sv
+  iverilog -g2012 -I rtl -o sim/kmeans_tb rtl/kmeans_pkg.sv rtl/kmeans_top.sv tb/kmeans_tb.sv
   vvp sim/kmeans_tb
 
   # ASIC synthesis (needs a liberty file, e.g. sky130hd):

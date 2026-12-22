@@ -14,7 +14,7 @@ Parameterized SystemVerilog K-Means clustering accelerator (Lloyd's algorithm) u
 | --- | --- | --- | --- |
 | Fixed-point golden model | Complete | `1.0000` fixed-vs-float cluster agreement (`0.9961` vs. ground truth) on 512 pts / 16 clusters / 32-D | [`sim/vectors/verification_report.json`](sim/vectors/verification_report.json) |
 | RTL simulation (ModelSim/Questa) | Pass | `0 / 512` centroid mismatches, `0 / 512` label mismatches, `converged = 1` (3 passes, `iter_count_o = 2`, 338 µs) | [`reports/sim/modelsim_transcript.log`](reports/sim/modelsim_transcript.log) |
-| RTL simulation (Icarus Verilog) | Scripted | Self-checking testbench with functional output and cluster-ID coverage | [`tb/kmeans_tb.sv`](tb/kmeans_tb.sv) |
+| RTL simulation (Icarus Verilog 12.0) | Pass | `0 / 512` centroid mismatches, `0 / 512` label mismatches, `1536 / 1536` label transactions, `16 / 16` cluster-ID coverage (`17 s` in WSL) | [`tb/kmeans_tb.sv`](tb/kmeans_tb.sv) |
 | Sky130HD synthesis (Yosys) | Complete | `293,969` cells, `2,246,353 µm²` (~2.25 mm²; `32.07%` sequential in local Yosys log) | [`reports/timing/openroad_placement_repair.log`](reports/timing/openroad_placement_repair.log) |
 | Pre-layout OpenSTA (`10.5 ns`) | Superseded | Worst setup slack `-4035.30` (unbuffered high-fanout nets), worst hold slack `+0.20` | [`reports/timing/opensta_prelayout.log`](reports/timing/opensta_prelayout.log) |
 | OpenROAD placement repair (`10.5 ns`, ideal clock, `-skip_io`) | Closed (placement) | **Setup `+0.49 ns` / Hold `+0.20 ns`**, TNS `0.00 ns`; `1,198` resized cells, `4,425` buffers (`+4.3%` area); `2040 × 2040 µm` die, `60.93%` GPL utilization | [`reports/timing/openroad_placement_repair.log`](reports/timing/openroad_placement_repair.log) |
@@ -67,53 +67,123 @@ kmeans_hardware_accelerator/
     └── design_report.md         # Full architecture and verification report
 ```
 
-## Quick Start
+## Running Locally (WSL Ubuntu / Linux)
 
-### 1. Golden model & analytical estimate (no EDA tools required)
+The full verification, simulation, synthesis, OpenSTA, and OpenROAD placement-repair flow was verified end-to-end in **WSL 2 (Ubuntu)** with:
+- `python3` **3.14.4**
+- `iverilog` / `vvp` **12.0** (`gtkwave` for waveforms)
+- `yosys` **0.66+152**
+- `sta` (OpenSTA) **3.1.0**
+- `openroad` **26Q2-2407-gc6efacca3e**
+- Sky130HD PDK (`sky130_fd_sc_hd__tt_025C_1v80.lib`, `sky130_fd_sc_hd__nom.tlef`, `sky130_fd_sc_hd.lef`)
+
+### Step 1 — Enter WSL and navigate to the repository
+
+From Windows PowerShell or Terminal:
+
+```powershell
+wsl -d Ubuntu
+```
+
+Inside Ubuntu:
+
+```bash
+cd /mnt/d/VLSI_2026/gpu_project/kmeans_gpu   # adjust if cloned elsewhere
+chmod +x scripts/run_verification.sh scripts/run_timing.sh
+```
+
+### Step 2 — Verify the installed tools
+
+```bash
+which python3 iverilog vvp gtkwave yosys sta openroad
+ls /home/aditya/OpenROAD/test/sky130hd      # or your local SKY130_ROOT path
+```
+
+### Step 3 — Run the golden model and analytical estimator (~1 s)
 
 ```bash
 ./scripts/run_verification.sh
 ```
 
-Runs `sim/golden_model.py` (regenerating the synthetic 512-point / 16-cluster / 32-D dataset, `.mem` stimulus files, and `sim/vectors/verification_report.json`) and `sim/perf_model.py` (writing `sim/vectors/perf_report.json`).
+This runs `sim/golden_model.py` (regenerating `.mem` stimulus files, `sim/vectors/labels_golden.txt`, and `sim/vectors/verification_report.json`) and `sim/perf_model.py` (writing `sim/vectors/perf_report.json`). Expected highlights:
+- `agreement_fixed_vs_float_kmeans`: `1.0`
+- `agreement_vs_ground_truth_labels`: `0.9961`
+- `iterations_run`: `3`
 
-### 2. RTL simulation & waveform
+### Step 4 — Compile and run the RTL simulation (~17 s)
 
 ```bash
-# Self-checking RTL simulation (writes sim/kmeans_tb.vcd and reports
-# output-check and cluster-ID functional coverage, not RTL statement/branch coverage)
 iverilog -g2012 -I rtl -o sim/kmeans_tb rtl/kmeans_pkg.sv rtl/kmeans_top.sv tb/kmeans_tb.sv
 vvp sim/kmeans_tb
+```
 
-# View the waveform
+Expected output:
+
+```text
+K-Means accelerator self-check
+ iterations run     : 2
+ converged          : 1
+ centroid mismatches: 0 / 512
+ label mismatches   : 0 / 512
+ label transactions : 1536 / 1536
+ functional coverage: point IDs 512 / 512, centroids 512 / 512
+ cluster-ID coverage: 16 / 16
+ RESULT: PASS
+```
+
+To inspect the generated waveform (requires WSLg or an X server):
+
+```bash
 gtkwave sim/kmeans_tb.vcd
 ```
 
-### 3. ASIC synthesis, STA, and placement timing repair
+### Step 5 — Run Sky130HD synthesis, OpenSTA, and OpenROAD placement repair
+
+Set your Sky130HD PDK paths once per shell:
 
 ```bash
-# Generic Yosys synthesis (writes unmapped netlist under gitignored syn/out/)
-yosys -c syn/yosys_synth.tcl
-
-# Full Sky130HD flow: Yosys -> OpenSTA -> OpenROAD placement repair (10.5 ns)
-SKY130_ROOT=/path/to/sky130hd ./scripts/run_timing.sh
+export SKY130_ROOT=/home/aditya/OpenROAD/test/sky130hd   # override for your machine
+export SKY130_LIB="$SKY130_ROOT/sky130_fd_sc_hd__tt_025C_1v80.lib"
+export SKY130_TECH_LEF="$SKY130_ROOT/sky130_fd_sc_hd__nom.tlef"
+export SKY130_CELL_LEF="$SKY130_ROOT/sky130_fd_sc_hd.lef"
 ```
 
-Individual stages can also be run directly:
+**Option A — Full flow from RTL (~16 min total: ~10.5 min Yosys + ~30 s OpenSTA + ~5.5 min OpenROAD):**
 
 ```bash
-export SKY130_LIB=/path/to/sky130_fd_sc_hd__tt_025C_1v80.lib
-export SKY130_TECH_LEF=/path/to/sky130_fd_sc_hd__nom.tlef
-export SKY130_CELL_LEF=/path/to/sky130_fd_sc_hd.lef
-
-yosys -c syn/yosys_synth.tcl
-sta -exit syn/opensta_run.tcl
-openroad -exit syn/openroad_timing_repair.tcl
+./scripts/run_timing.sh
 ```
 
-For full RTL-to-GDSII (CTS, routing, signoff STA/power), copy [`syn/openroad_flow_config.mk`](syn/openroad_flow_config.mk) into an OpenROAD-flow-scripts checkout and set `REPO_ROOT` to your local clone path. Fresh synthesis/P&R artifacts under `syn/out/` and `build/` are excluded via `.gitignore`; curated evidence logs are kept in [`reports/`](reports/).
+This runs Yosys → OpenSTA → OpenROAD placement timing repair and writes fresh logs/netlists/ODB under gitignored `syn/out/`.
 
-### 4. FPGA build (Digilent Basys3)
+**Option B — Re-run timing checks on an existing `syn/out/kmeans_top_netlist.v` (~6 min):**
+
+```bash
+# Pre-layout OpenSTA (~26 s; also writes syn/out/kmeans_top_sta.v)
+sta -exit syn/opensta_run.tcl 2>&1 | tee syn/out/current_sta.log
+
+# OpenROAD placement & timing repair (~5.5 min; writes repaired netlist and .odb)
+openroad -exit syn/openroad_timing_repair.tcl 2>&1 | tee syn/out/current_openroad.log
+```
+
+Expected final OpenROAD placement summary at `10.5 ns` (~95.2 MHz):
+
+```text
+worst slack max 0.49
+worst slack min 0.20
+tns max 0.00
+tns min 0.00
+```
+
+**Option C — Generic (unmapped) Yosys synthesis (no PDK required):**
+
+```bash
+env -u SKY130_LIB yosys -c syn/yosys_synth.tcl
+```
+
+For full RTL-to-GDSII (CTS, detailed routing, signoff STA/power), copy [`syn/openroad_flow_config.mk`](syn/openroad_flow_config.mk) into an OpenROAD-flow-scripts checkout and set `REPO_ROOT` to your local clone path. Fresh synthesis/P&R artifacts under `syn/out/` and `build/` are excluded via `.gitignore`; curated evidence logs are kept in [`reports/`](reports/).
+
+### Step 6 — FPGA build (Digilent Basys3, requires Xilinx Vivado)
 
 ```bash
 vivado -mode batch -source fpga/vivado_build.tcl
