@@ -29,9 +29,6 @@ Next steps once a Verilog simulator + Yosys/OpenROAD are installed
   iverilog -g2012 -I rtl -o sim/kmeans_tb rtl/kmeans_pkg.sv rtl/kmeans_top.sv tb/kmeans_tb.sv
   vvp sim/kmeans_tb
 
-  # ASIC synthesis (needs a liberty file, e.g. sky130hd):
-  SKY130_LIB=/path/to/sky130_fd_sc_hd__tt_025C_1v80.lib yosys -c syn/yosys_synth.tcl
-
-  # FPGA bitstream (needs Vivado on PATH):
-  vivado -mode batch -source fpga/vivado_build.tcl
+  # ASIC synthesis + STA + placement repair (needs Sky130HD PDK):
+  SKY130_ROOT=/path/to/sky130hd ./scripts/run_timing.sh
 EOF

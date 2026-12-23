@@ -2,9 +2,7 @@
 // centroid_mem.sv
 // -----------------------------------------------------------------------------
 // K x DIM register file holding the current centroids (Q8.8). Synthesizes to
-// distributed flip-flop RAM at this size (16*32*16b = 8Kb), which is what
-// keeps the design in the ~0.4mm^2 class at 130nm (a BRAM-based version is
-// provided as an alternative for the FPGA target, see fpga/).
+// distributed flip-flop RAM at this size (16*32*16b = 8Kb).
 //
 // One write port (used during centroid-update / initial load) and separate
 // combinational host/core read ports, each returning a DIM-wide vector.

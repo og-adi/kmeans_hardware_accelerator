@@ -1,18 +1,17 @@
 # K-Means Hardware Accelerator — Design Report
 
-**ASIC RTL-to-GDSII flow, SystemVerilog · Yosys/OpenROAD/OpenSTA · Basys3 FPGA**
+**ASIC RTL-to-GDSII flow, SystemVerilog · Yosys / OpenROAD / OpenSTA**
 
 ---
 
 ## 0. What this document is
 
 This project contains a parameterized SystemVerilog K-Means accelerator,
-testbench, fixed-point golden model, synthesis/physical-design scripts, and
-FPGA wrapper. The RTL simulation and Sky130 standard-cell flow have been run.
-The former 250 MHz target did not close. The current ASIC constraint is
-10.5 ns (~95.2 MHz). A fresh placement-based OpenROAD repair run closed this
-target with +0.49 ns worst setup slack and +0.20 ns worst hold slack; routed
-and signoff timing remain to be verified.
+testbench, fixed-point golden model, and Sky130HD ASIC synthesis and
+physical-design scripts. The RTL simulation and Sky130 standard-cell flow
+have been run. The former 250 MHz target did not close; the current ASIC
+constraint is 10.5 ns (~95.2 MHz). See `README.md` for the latest
+physical-design status and reports.
 
 ---
 
@@ -256,8 +255,7 @@ hold TNS:          0.00 ns
 The pre-layout OpenSTA report still showed setup violations because it
 contains no placement repair or fanout cloning; that result is superseded
 by the post-repair placement timing report for this flow. This is still
-placement-based rather than routed/signoff timing. It should not be inferred
-as the timing result for the separate Basys3 FPGA wrapper.
+placement-based rather than routed/signoff timing.
 
 Accordingly, `syn/constraints.sdc`, `syn/yosys_synth.tcl`,
 `syn/synth.ys`, and `syn/openroad_flow_config.mk` use 10.5 ns / 10500 ps.
@@ -267,10 +265,8 @@ Accordingly, `syn/constraints.sdc`, `syn/yosys_synth.tcl`,
 ## 7. Area and power: methodology and honest numbers
 
 The included Yosys script has been run with its generic CMOS2 mapping
-fallback. This confirms elaboration and produces a generic netlist, but
-does not provide technology-specific area, timing, or power. OpenROAD,
-OpenSTA, and a standard-cell Liberty file are still required for physical
-ASIC results; Vivado is required for FPGA implementation.
+fallback as well as Sky130HD standard-cell mapping. OpenROAD, OpenSTA, and a
+standard-cell Liberty file are required for physical ASIC results.
 
 In their absence, `sim/perf_model.py` produces a **bottom-up
 gate-equivalent (GE) estimate** — the same by-hand sizing a designer does
@@ -320,42 +316,24 @@ real tools are available.
 
 ---
 
-## 8. FPGA path: Basys3 (Artix-7 XC7A35T)
+## 8. Performance baseline methodology
 
-- `fpga/basys3.xdc` — board pin constraints (100 MHz oscillator, reset/start
-  buttons, status LEDs, UART).
-- `fpga/kmeans_fpga_top.v` — wraps `kmeans_top` with a Clocking-Wizard MMCM
-  (100 MHz → 250 MHz core clock) and a reset synchronizer.
-- `fpga/uart_host_if.v` — minimal 115200-8-N-1 command interface so a PC
-  host can load centroids, stream points, and read back labels/centroids
-  over the board's USB-JTAG UART bridge without extra wiring. This module
-  is demo/board glue and, unlike `rtl/`, has not been run through the
-  golden-model-style verification in Section 2 — treat it as a reference
-  implementation to adapt, not sign-off-quality.
-- `fpga/vivado_build.tcl` — non-project batch build (synth → place → route
-  → bitstream + utilization/timing/power reports).
-
-**Throughput claim methodology (the "3.6×" figure):** `sim/perf_model.py`
-compares the accelerator's cycle-accurate FSM latency against a
-same-Basys3-class **scalar soft-core baseline** (a single-issue in-order
-RISC-V/MicroBlaze-class core running an unrolled Lloyd's-algorithm inner
-loop at ~4 cycles/MAC and ~20 cycles/software-divide, clocked at a typical
-100 MHz soft-core Fmax on this part). This is the standard way such
-"hardware vs. embedded core" multipliers are computed and documented for
-FPGA accelerator papers/posters. Re-run `python3 sim/perf_model.py` to see
-the exact multiplier for your chosen `N_POINTS`/`ITERS`/soft-core
-assumptions — it is workload- and baseline-dependent by nature (a faster
-or wider soft core narrows the gap; a slower one widens it), which is why
-it's computed from an explicit, editable model here rather than asserted
-as a fixed constant.
+`sim/perf_model.py` compares the accelerator's cycle-accurate FSM latency
+against a **scalar soft-core baseline** (a single-issue in-order RISC-V-class
+core running an unrolled Lloyd's-algorithm inner loop at ~4 cycles/MAC and
+~20 cycles/software-divide, clocked at 100 MHz). Re-run
+`python3 sim/perf_model.py` to see the exact multiplier for your chosen
+`N_POINTS`/`ITERS`/soft-core assumptions — it is workload- and
+baseline-dependent by nature, which is why it's computed from an explicit,
+editable model here rather than asserted as a fixed constant.
 
 ---
 
 ## 9. What to run to get real, tool-verified numbers
 
 Generic synthesis and RTL simulation can be run with the commands below.
-Physical design and FPGA implementation require the additional vendor/PDK
-tools noted in their sections.
+Physical design requires OpenROAD, OpenSTA, and the Sky130HD PDK files noted
+in their sections.
 
 ```bash
 # 1. Algorithm + fixed-point verification (works right now, no EDA tools needed)
@@ -381,10 +359,6 @@ cd OpenROAD-flow-scripts/flow
 make DESIGN_CONFIG=./designs/sky130hd/kmeans_top/config.mk
 #    -> reports/.../6_report.rpt has the signed-off area, power (report_power),
 #       and Fmax (report_worst_slack).
-
-# 6. FPGA bitstream (needs Xilinx Vivado)
-vivado -mode batch -source fpga/vivado_build.tcl
-#    -> fpga/build/timing_summary.rpt, utilization.rpt, power.rpt
 ```
 
 Once the physical-design flow produces real timing, power, and area
@@ -415,19 +389,16 @@ kmeans_hardware_accelerator/
 │   ├── yosys_synth.tcl         Yosys synthesis script (TCL)
 │   ├── synth.ys                Yosys Sky130 script
 │   ├── opensta_run.tcl         pre-layout OpenSTA script
-│   ├── openroad_timing_repair.tcl  OpenROAD placement timing repair script
+│   ├── openroad_timing_repair.tcl  standalone placement timing repair script
+│   ├── openroad_full_flow.tcl  full PDN -> place -> CTS -> route -> signoff script
 │   └── openroad_flow_config.mk OpenROAD-flow-scripts design config
 ├── reports/
 │   ├── sim/
 │   │   └── modelsim_transcript.log  saved ModelSim/Questa PASS transcript
 │   └── timing/
-│       ├── opensta_prelayout.log        pre-layout OpenSTA report
-│       └── openroad_placement_repair.log post-repair placement timing report
-├── fpga/
-│   ├── basys3.xdc
-│   ├── kmeans_fpga_top.v
-│   ├── uart_host_if.v
-│   └── vivado_build.tcl
+│       ├── opensta_prelayout.log             pre-layout OpenSTA report
+│       ├── openroad_placement_repair.log     standalone post-repair placement report
+│       └── openroad_pdn_place_cts_summary.log ORFS-based PDN/place/CTS/power summary
 ├── scripts/
 │   ├── run_verification.sh
 │   └── run_timing.sh

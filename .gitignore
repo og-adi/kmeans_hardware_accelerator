@@ -11,12 +11,6 @@ transcript
 *.wlf
 work/
 
-# FPGA build outputs
-fpga/build/
-*.bit
-*.jou
-*.str
-
 # Python cache
 __pycache__/
 *.py[cod]

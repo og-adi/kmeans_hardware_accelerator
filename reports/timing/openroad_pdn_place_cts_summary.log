@@ -1,0 +1,63 @@
+=== OpenROAD Sky130HD PDN -> Placement -> CTS Summary (kmeans_top) ===
+Tool        : OpenROAD 26Q2-2407-gc6efacca3e (8 threads)
+Constraint  : syn/constraints.sdc (10.5 ns / ~95.2 MHz, 0.15 ns uncertainty)
+Corner/Lib  : sky130_fd_sc_hd__tt_025C_1v80.lib (TT, 1.80 V, 25 C)
+Start DB    : ORFS 2_3_floorplan_tapcell.odb (228,150 std cells, 54,312 tapcells, 258,114 nets)
+Checkpoints : syn/out/asic_1_pdn.odb, syn/out/asic_2_placed.odb, syn/out/asic_3_cts.odb
+
+--- [1] ORFS Floorplan + Tapcell (reference) ---
+Die area                 : 4,161,600 um^2 (2040 x 2040 um)
+Core area                : 4,076,562 um^2 (742 unithd rows)
+Std-cell area (pre-tap)  : 2,218,007 um^2 (54.4% utilization)
+Total area (with tap)    : 2,285,962 um^2 (56% utilization)
+Floorplan timing         : setup WS +1.69 ns (Fmax 113.5 MHz), hold WS +0.20 ns, TNS 0.00 ns
+Floorplan power (est.)   : 0.548 W (internal 0.360 W, switching 0.189 W, leakage 1.06 uW)
+
+--- [2] PDN (asic_1_pdn.odb) ---
+Grid inserted            : grid (met1 followpins, met4/met5 stripes)
+Runtime                  : 1.14 s
+Design area              : 2,285,962 um^2 (56% utilization)
+
+--- [3] Global Place + IO Pin Place + Repair + Detailed Place (asic_2_placed.odb) ---
+Pre-repair timing        : worst slack max -13.92 ns, worst slack min +0.20 ns
+                           tns max -51525.84 ns, tns min 0.00 ns
+repair_design            : Resized 6,835 instances; inserted 8,539 buffers in 7,380 nets
+Post-repair timing       : [INFO RSZ-0098] No setup violations found
+                           [INFO RSZ-0033] No hold violations found
+Detailed placement       : Total cells 236,689 | Placement failures: 0 (100.00% legalized)
+Legalized HPWL           : 16,640,806.4 u (16.64 m)
+Post-place timing        : worst slack max +0.38 ns | worst slack min +0.21 ns
+                           tns max 0.00 ns          | tns min 0.00 ns
+Design area              : 2,500,738 um^2 (61% utilization)
+
+--- [4] Clock Tree Synthesis + Post-CTS Repair (asic_3_cts.odb) ---
+Clock buffers            : sky130_fd_sc_hd__clkbuf_{16,8,4,2} (root: clkbuf_16)
+Sinks covered            : 31,451 (3,074 leaf buffers, 2,772 dummy loads)
+Clock buffers created    : 3,425 (3,425 clock nets; path depth 7 - 8; avg wire 3760.60 um)
+CTS runtime              : 20.26 s
+Post-CTS placement check : Placement failures: 0
+Post-CTS clock skew      : 0.35 ns setup skew
+                           source latency  2.39 ns (dist_centroid_q[47]$_DFF_PN0_/CLK ^)
+                           target latency -2.20 ns (u_dist.diff_q[2][16]$_DFFE_PN0P_/CLK ^)
+                           uncertainty     0.15 ns
+Post-CTS timing (prop.)  : worst slack max +0.14 ns | worst slack min +0.02 ns
+                           tns max 0.00 ns          | tns min 0.00 ns
+Design area              : 2,623,955 um^2 (64% utilization)
+
+--- [4b] Post-CTS Power Report (TT 1.80 V, 25 C, default vectorless activity) ---
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.19e-01   3.93e-03   3.94e-07   1.23e-01  14.6%
+Combinational          2.56e-01   3.39e-01   7.79e-07   5.95e-01  70.3%
+Clock                  7.44e-02   5.34e-02   5.94e-08   1.28e-01  15.1%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  4.50e-01   3.96e-01   1.23e-06   8.46e-01 100.0%
+                          53.2%      46.8%       0.0%
+
+--- [5] Next Step (User-Run) ---
+Global routing (STAGE=from_cts) was intentionally stopped before completion.
+Follow README.md "Step 6 — Global Route, Detailed Route, RC Extraction & Signoff"
+to run GRT -> DRT -> Fillers -> OpenRCX -> Signoff STA/Power from syn/out/asic_3_cts.odb.
