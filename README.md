@@ -38,6 +38,42 @@ Parameterized SystemVerilog K-Means clustering accelerator (Lloyd's algorithm) u
 
 ---
 
+## Architecture & ASIC Flowcharts
+
+### Hardware Datapath & Controller Architecture
+
+```mermaid
+flowchart LR
+    HOST["Host / Memory Interface<br/>(Points & Initial Centroids)"] --> FSM["kmeans_top<br/>Controller FSM"]
+    HOST --> DIST["dist_engine<br/>32-Lane, 4-Stage Pipeline<br/>Squared Euclidean (Q8.8)"]
+    CMEM["centroid_mem<br/>K x DIM Register File"] --> DIST
+    DIST --> ARG["argmin_unit<br/>Min Distance & Cluster ID"]
+    ARG --> LABELS["Assigned Labels<br/>& Convergence Check"]
+    ARG --> ACC["accum_mem<br/>K x DIM Sum & Count"]
+    HOST --> ACC
+    ACC --> DIV["fp_divider<br/>Restoring Divider"]
+    DIV --> CMEM
+    FSM -. "Control & Scheduling" .-> CMEM
+    FSM -. "Control" .-> DIST
+    FSM -. "Control" .-> ARG
+    FSM -. "Control" .-> ACC
+    FSM -. "Control" .-> DIV
+```
+
+### Verification & Sky130HD RTL-to-GDSII Flow
+
+```mermaid
+flowchart LR
+    A["golden_model.py<br/>(Q8.8 Reference)"] --> B["RTL Sim<br/>Icarus & ModelSim<br/>0 / 512 Mismatch"]
+    B --> C["Yosys Synth &<br/>Floorplan + Tapcell<br/>228,150 Cells"]
+    C --> D["PDN<br/>met1 / met4 / met5"]
+    D --> E["Place, IO, Repair & DPL<br/>+0.38 / +0.21 ns"]
+    E --> F["CTS + Post-CTS Repair<br/>+0.14 / +0.02 ns · 846 mW"]
+    F --> G["GRT / DRT / OpenRCX<br/>Signoff (Ready)"]
+```
+
+---
+
 ## Repository Structure
 
 ```text
